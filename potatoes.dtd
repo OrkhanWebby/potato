@@ -1,0 +1,110 @@
+<!ELEMENT TEI (teiHeader, text)>
+<!ATTLIST TEI xml:lang CDATA #IMPLIED>
+<!-- 문서의 뿌리(root)인 <TEI> 안에는 teiHeader, text 두 개가 순서대로 들어감.
+		xml:lang 속성은 언어를 적을 수 있는데, 없어도 됨. 예: 'ko' = 한국어 -->
+
+<!-- CDATA = 그냥 글자 데이터. 
+xml:lang 속성 값은 단순 문자열로 쓰면 되고, 태그로 해석되지 않음. -->
+
+<!-- #IMPLIED = 선택 사항(안 써도 됨).
+#REQUIRED = 꼭 있어야 함.
+#FIXED "값" = 항상 정해진 값으로 고정됨. -->
+
+
+<!ELEMENT teiHeader (WorkInfo, Profile?, encodingDesc?, People?)>
+<!-- teiHeader는 WorkInfo로 시작하고, Profile, encodingDesc, People은 있을 수도 있고 없을 수도 있음. -->
+
+<!-- 기호 설명:
+? → 없어도 되고, 있어도 됨 (0개 또는 1개)
+* → 여러 번 나올 수도 있고, 안 나올 수도 있음
++ → 반드시 한 번 이상 나와야 함 -->
+
+
+<!ELEMENT WorkInfo (Meta, Pub?)>
+<!-- WorkInfo 안에는 Meta는 꼭 있고, Pub은 있어도 되고 없어도 됨. -->
+
+<!ELEMENT Meta (Title+, Author*, poemid?, authorid?)>
+<!-- Meta 안에는 Title은 반드시 1개 이상,
+Author는 0개 이상, poemid와 authorid는 있어도 되고 없어도 됨. -->
+
+<!ELEMENT Title (#PCDATA)>
+<!ATTLIST Title xml:lang CDATA #IMPLIED>
+<!ELEMENT Author (#PCDATA)>
+<!ATTLIST Author xml:lang CDATA #IMPLIED>
+<!ELEMENT poemid (#PCDATA)>
+<!ELEMENT authorid (#PCDATA)>
+<!-- • Title → 그냥 글자, 언어 속성은 선택.
+• Author → 그냥 글자, 언어 속성은 선택.
+• poemid, authorid → 외부 식별자(예: Wikidata QIDs), 있어도 되고 없어도 됨. -->
+
+
+<!ELEMENT Pub (Publisher?, PublicationDate?)>
+<!ELEMENT Publisher (#PCDATA)>
+<!ELEMENT PublicationDate (#PCDATA)>
+<!-- 출판 정보: Publisher(출판사)랑 PublicationDate(출판일). 둘 다 없어도 됨. -->
+
+
+<!-- sourceDesc and bibl removed: not used in current XML variant -->
+
+
+<!ELEMENT Profile (Lang?)>
+<!-- Profile은 문서에서 사용한 언어 정보 넣을 수 있음. -->
+
+
+<!ELEMENT Lang (Language*)>
+<!-- Lang 안에는 Language가 여러 개 있을 수도 있고, 아예 없을 수도 있음. -->
+
+
+<!ELEMENT Language (#PCDATA)>
+<!ATTLIST Language ident CDATA #IMPLIED>
+<!-- Language 안에는 그냥 텍스트(예: Korean).
+ident 속성으로 코드(예: 'ko')를 적을 수 있음. -->
+
+
+<!ELEMENT projectDesc (#PCDATA|note)*>
+<!-- projectDesc에는 프로젝트 설명이나 메모(note)를 넣을 수 있음. -->
+
+
+<!ELEMENT People (person*)>
+<!ELEMENT person (Name)>
+<!ATTLIST person xml:id ID #IMPLIED>
+<!ATTLIST person name CDATA #IMPLIED>
+<!ATTLIST person role CDATA #IMPLIED>
+<!ELEMENT Name (#PCDATA)>
+<!-- People은 등장인물 목록.
+각 person은 Name이 반드시 필요.
+속성:
+• xml:id → 고유 식별자 (예: p1). q/@who에서 참조용(ID/IDREF).
+• name → 읽기 쉬운 이름
+• role → 이야기 속 역할(예: protagonist) -->
+
+
+<!ELEMENT text (body)>
+<!ELEMENT body (div+)>
+<!-- 이야기 본문은 <body> 안에 들어가고, body 안에는 div가 하나 이상 있어야 함. -->
+
+
+<!ELEMENT div (p|q|pb|gap)*>
+<!ATTLIST div page CDATA #IMPLIED>
+<!-- div는 글을 묶는 단위(주로 페이지 기준).
+안에 단락(p), 인용(q), 쪽 나눔(pb), 생략(gap), 주석(note), 참고(bibl), 줄바꿈(lb) 등이 올 수 있음.
+page 속성으로 쪽 번호 기록 가능. -->
+
+
+<!ELEMENT p (#PCDATA|q|Name|pb|gap)*>
+<!-- p(단락)는 글자, 인용, 인명, 강조, 줄바꿈, 쪽 나눔, 생략, 참고, 주석 등이 섞여 들어갈 수 있음. -->
+
+
+<!ELEMENT q (#PCDATA|Name)*>
+<!ATTLIST q who IDREF #IMPLIED>
+<!-- q(인용문) 안에는 글자, 이름, 강조(hi), 참고(ref) 등이 올 수 있음.
+속성 who는 이 인용문이 누구 것인지 xml:id와 연결할 수 있음. -->
+
+
+<!ELEMENT pb EMPTY>
+<!-- pb = 페이지 구분 표시, 안에 내용 없음. -->
+
+
+<!ELEMENT gap EMPTY>
+<!ATTLIST gap reason CDATA #IMPLIED>
+<!-- gap = 빠진 부분 표시. reason 속성으로 왜 빠졌는지 이유 적을 수 있음. -->
